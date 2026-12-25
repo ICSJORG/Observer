@@ -14,7 +14,7 @@ import db
 
 st.set_page_config(
     page_title="ICSJ - Observer",
-    page_icon="assets/logoclean.png",
+    page_icon=str(config.BASE_DIR / "assets" / "logo.jpg"),
     layout="wide"
 )
 SOURCE_PRIORITY = {"CPJ": 0, "UNESCO": 1}   # which record survives when a killing is listed by both
