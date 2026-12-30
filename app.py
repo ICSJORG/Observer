@@ -11,10 +11,12 @@ from streamlit_folium import st_folium
 
 import config
 import db
+from ui.assistant import render_assistant
 
 st.set_page_config(
     page_title="ICSJ - Observer",
-    page_icon=str(config.BASE_DIR / "assets" / "logo.jpg"),
+    page_icon=str(config.BASE_DIR / "assets" / "logo.jpg")
+    if (config.BASE_DIR / "assets" / "logo.jpg").is_file() else "📰",
     layout="wide"
 )
 SOURCE_PRIORITY = {"CPJ": 0, "UNESCO": 1}   # which record survives when a killing is listed by both
@@ -99,8 +101,8 @@ c4.metric("Not on map", int(f.iso3.isna().sum()),
                "'Yugoslavia', RSF regional feeds) or no country detected. Still counted everywhere else.")
 c5.metric("Duplicates merged", merged_n)
 
-tab_trend, tab_kill, tab_map, tab_table, tab_src = st.tabs(
-    ["Trends", "Killed journalists", "Map", "Records", "Sources & method"])
+tab_trend, tab_kill, tab_map, tab_table, tab_src, tab_ai = st.tabs(
+    ["Trends", "Killed journalists", "Map", "Records", "Sources & method", "Observer AI"])
 
 with tab_trend:
     a, b = st.columns(2)
@@ -204,3 +206,7 @@ single-name or "Unidentified" victims are never merged. Sources define scope dif
 "confirmed"/"suspected work-related" vs UNESCO's Director-General condemnations), so compare counts across
 sources with care. Always cite the originating organisation and check its licence.
 """)
+
+
+with tab_ai:
+    render_assistant(df)

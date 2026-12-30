@@ -1,0 +1,44 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing and coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Local AI index
+data/observer_ai.sqlite3*
+
+# Local databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Backup files
+*.bak
+*.backup
+app-backup-*.py
+
+# Operating system files
+.DS_Store
+Thumbs.db
