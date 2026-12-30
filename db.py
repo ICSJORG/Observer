@@ -1,7 +1,4 @@
-import hashlib
-import json
-import re
-import unicodedata
+import hashlib, json, re, unicodedata, math
 from datetime import datetime, timezone
 
 import pandas as pd
@@ -58,10 +55,30 @@ def name_key(name):
 
 def _num(v):
     try:
-        f = float(v)
-        return None if pd.isna(f) else f
-    except (TypeError, ValueError):
+        value = float(v)
+        return value if math.isfinite(value) else None
+    except (TypeError, ValueError, OverflowError):
         return None
+
+def _coordinates(lat, lon):
+    lat = _num(lat)
+    lon = _num(lon)
+    if lat is None or lon is None:
+        return None, None
+    if not (-90 <= lat <= 90):
+        return None, None
+    if not (-180 <= lon <= 180):
+        return None, None
+    return lat, lon
+
+
+def _nonnegative_int(value):
+    value = _num(value)
+    if value is None:
+        return None
+    if value < 0 or not value.is_integer():
+        return None
+    return int(value)
 
 
 def make_record(source, kind, event_date, title="", summary="", url="", country=None, iso3=None,
@@ -97,12 +114,13 @@ def make_record(source, kind, event_date, title="", summary="", url="", country=
         "country": country, "iso3": iso3,
         "type": type_label or classify_type(type_text, title, summary),
         "title": (title or "").strip()[:500], "summary": (summary or "").strip()[:3000],
-        "url": url or None, "lat": _num(lat), "lon": _num(lon),
-        "victims": int(v) if (v := _num(victims)) is not None else None,
+        "url": url or None, "lat": lat, "lon": lon,
+        "victims": _nonnegative_int(victims),
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "match_key": f"{nk}|{d.year}" if nk else None,
         "details": json.dumps(details, ensure_ascii=False) if details else None,
     })
+    lat, lon = _coordinates(lat, lon)
     rec.update({k: (v or None) for k, v in extra.items()})
     return rec
 
